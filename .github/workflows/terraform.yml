@@ -13,33 +13,37 @@ permissions:
   contents: read
 
 jobs:
+
+  # =========================
+  # TERRAFORM PLAN
+  # =========================
   terraform-plan:
     name: Terraform Plan
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     defaults:
       run:
         working-directory: environments/preprod
 
     steps:
+
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
+      - name: Check Terraform version
+        run: terraform version
+
+      - name: Check Azure CLI
+        run: az version
+
       - name: Azure Login
-        run: |
-          az login \
-            --service-principal \
-            --username "9eac3105-2ec2-4f37-8b90-3d1d851fce11" \
-            --password "W4V8Q~NmAomNOfMjBrTUT.rcYDEUB8YgKRzAgduC" \
-            --tenant "0f7010fd-209e-4344-8457-043ffb37143b"
+        run: az login --service-principal --username "${{ secrets.AZURE_CLIENT_ID }}" --password "${{ secrets.AZURE_CLIENT_SECRET }}" --tenant "${{ secrets.AZURE_TENANT_ID }}"
 
       - name: Set Azure Subscription
-        run: |
-          az account set \
-            --subscription "bc9d2c5e-f99f-4142-8f22-8f6dae37180d"
+        run: az account set --subscription "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
 
       - name: Check Azure Login
         run: az account show
@@ -56,9 +60,13 @@ jobs:
       - name: Terraform Plan
         run: terraform plan
 
+
+  # =========================
+  # TERRAFORM APPLY
+  # =========================
   terraform-apply:
     name: Terraform Apply
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     needs: terraform-plan
 
@@ -70,24 +78,24 @@ jobs:
         working-directory: environments/preprod
 
     steps:
+
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
+      - name: Check Terraform version
+        run: terraform version
+
+      - name: Check Azure CLI
+        run: az version
+
       - name: Azure Login
-        run: |
-          az login \
-            --service-principal \
-            --username "9eac3105-2ec2-4f37-8b90-3d1d851fce11" \
-            --password "W4V8Q~NmAomNOfMjBrTUT.rcYDEUB8YgKRzAgduC" \
-            --tenant "0f7010fd-209e-4344-8457-043ffb37143b"
+        run: az login --service-principal --username "${{ secrets.AZURE_CLIENT_ID }}" --password "${{ secrets.AZURE_CLIENT_SECRET }}" --tenant "${{ secrets.AZURE_TENANT_ID }}"
 
       - name: Set Azure Subscription
-        run: |
-          az account set \
-            --subscription "bc9d2c5e-f99f-4142-8f22-8f6dae37180d"
+        run: az account set --subscription "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
 
       - name: Check Azure Login
         run: az account show
